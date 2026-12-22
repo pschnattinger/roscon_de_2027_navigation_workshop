@@ -1,0 +1,17 @@
+# Sphinx
+docs/_build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# colcon
+build/
+install/
+log/
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+*.swp
