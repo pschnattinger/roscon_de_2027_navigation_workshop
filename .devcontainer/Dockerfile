@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-${ROS_DISTRO}-slam-toolbox \
       ros-${ROS_DISTRO}-foxglove-bridge \
       ros-${ROS_DISTRO}-teleop-twist-keyboard \
+      ros-${ROS_DISTRO}-twist-stamper \
       ros-dev-tools \
       sudo bash-completion nano tmux less \
     && rm -rf /var/lib/apt/lists/*
