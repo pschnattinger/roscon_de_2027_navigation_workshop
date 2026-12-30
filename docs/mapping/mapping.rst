@@ -28,6 +28,13 @@ Options:
 * ``headless:=True`` hides the Gazebo window, ``use_rviz:=False`` skips RViz on
   a slow laptop.
 
+.. figure:: ../assets/mapping/gazebo_warehouse.jpg
+   :alt: The warehouse world in Gazebo
+   :width: 800px
+   :align: center
+
+   The warehouse world in Gazebo: long aisles of shelves to map.
+
 Open Lichtblick
 ===============
 
@@ -45,10 +52,10 @@ otherwise be hidden underneath it.
 
 .. note::
 
-   Open or reload Lichtblick only after the simulation is up. If the laser
-   scan or the robot is missing (``Missing transform`` in the 3D panel), the
-   page connected before the robot's fixed transforms were published. Reload
-   the page and they appear.
+   The first time Lichtblick connects after the simulation starts, it can miss
+   the robot's fixed transforms: the laser scan and the robot model are then
+   missing and the 3D panel reports ``Missing transform``. Reload the page once
+   and they appear.
 
 Drive and build the map
 =======================
@@ -76,6 +83,14 @@ Tips for a good map:
   between distant nodes is a loop closure. The graph updates every few seconds.
 * Nav2 is already running, so you can also send a goal into explored space with
   the pose tool in the Lichtblick 3D panel.
+
+.. figure:: ../assets/mapping/lichtblick_mapping.jpg
+   :alt: Mapping a warehouse aisle in Lichtblick
+   :width: 800px
+   :align: center
+
+   Mapping a warehouse aisle in Lichtblick: the map with laser scan and robot,
+   the pose graph with its nodes and edges, and the Teleop panel on the right.
 
 Save the map
 ============
