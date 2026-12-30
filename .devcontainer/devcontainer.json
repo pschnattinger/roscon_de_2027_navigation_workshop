@@ -1,0 +1,40 @@
+{
+  "name": "ROSCon DE 2027 Nav2 Workshop",
+  "image": "ghcr.io/pschnattinger/roscon_de_2027_navigation_workshop:latest",
+  "remoteUser": "ubuntu",
+  "updateRemoteUserUID": true,
+  "workspaceFolder": "/home/ubuntu/workshop",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/workshop,type=bind",
+  "initializeCommand": "xhost +SI:localuser:$(id -un) >/dev/null 2>&1 || true",
+  "runArgs": [
+    "--name=roscon2027_nav2_workshop",
+    "--network=host",
+    "--ipc=host",
+    "--shm-size=1g",
+    "--device=/dev/dri"
+  ],
+  "postStartCommand": "sudo chmod a+rw /dev/dri/renderD* 2>/dev/null || true",
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "QT_X11_NO_MITSHM": "1",
+    "ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST",
+    "ROS_DOMAIN_ID": "0"
+  },
+  "mounts": [
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-iot.vscode-ros",
+        "ms-python.python",
+        "ms-vscode.cmake-tools",
+        "redhat.vscode-yaml",
+        "smilerobotics.urdf",
+        "twxs.cmake",
+        "xaver.clang-format"
+      ]
+    }
+  }
+}

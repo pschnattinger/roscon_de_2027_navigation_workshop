@@ -26,8 +26,11 @@ https://pschnattinger.github.io/roscon_de_2027_navigation_workshop/
 
 ## Repository layout
 
+- `.devcontainer/`: the workshop Dev Container, built on `nav2_docker` Lyrical
+  and published to `ghcr.io/pschnattinger/roscon_de_2027_navigation_workshop`
+- `scripts/check_setup.sh`: pre-workshop check; run it on your laptop before the event
 - `docs/`: workshop documentation (Sphinx), published to GitHub Pages
-- `.github/workflows/`: docs build and deploy, pre-commit checks
+- `.github/workflows/`: docs build and deploy, Dev Container image, pre-commit checks
 
 ## Building the docs locally
 
