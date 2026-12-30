@@ -4,7 +4,7 @@ Mapping in the Minimal Simulation
 
 *Programme slot: 00:35 – 01:10*
 
-You drive the simulated TurtleBot 4 through the depot while ``slam_toolbox``
+You drive the simulated TurtleBot 4 through a warehouse while ``slam_toolbox``
 builds a map, and watch it grow live in the Lichtblick Suite. The map you save
 here is the one you navigate on for the rest of the workshop.
 
@@ -17,10 +17,16 @@ In a terminal inside the Dev Container:
 
    ros2 launch launch/mapping.launch.py
 
-This starts Gazebo with the depot, Nav2 with ``slam_toolbox`` instead of AMCL,
-RViz, and Lichtblick. No initial pose is needed: SLAM starts the map where the
-robot stands. Add ``headless:=True`` to hide the Gazebo window or
-``use_rviz:=False`` to skip RViz on a slow laptop.
+This starts Gazebo with the warehouse world, Nav2 with ``slam_toolbox``
+instead of AMCL, RViz, and Lichtblick. No initial pose is needed: SLAM starts
+the map where the robot stands.
+
+Options:
+
+* ``world:=depot`` maps the smaller depot (30 × 15 m) instead of the warehouse
+  (30 × 50 m with long aisles of shelves).
+* ``headless:=True`` hides the Gazebo window, ``use_rviz:=False`` skips RViz on
+  a slow laptop.
 
 Open Lichtblick
 ===============
@@ -74,7 +80,7 @@ Tips for a good map:
 Save the map
 ============
 
-When the depot looks complete, save the map from a second terminal:
+When the warehouse looks complete, save the map from a second terminal:
 
 .. code-block:: bash
 
