@@ -28,6 +28,12 @@ Options:
 * ``headless:=True`` hides the Gazebo window, ``use_rviz:=False`` skips RViz on
   a slow laptop.
 
+``slam_toolbox`` runs with two workshop settings from
+``config/slam_workshop.yaml``: the laser range is limited to 8 m, because the
+simulated lidar's rays are too far apart beyond that and leave the map
+speckled, and the map is redrawn every second instead of every five, so you see
+it grow while you drive. Try changing them and compare the maps.
+
 .. figure:: ../assets/mapping/gazebo_warehouse.jpg
    :alt: The warehouse world in Gazebo
    :width: 800px

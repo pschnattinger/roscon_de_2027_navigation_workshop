@@ -8,9 +8,15 @@ map builds up while you drive. Drive with teleop in a second terminal:
 
 Arguments: world:=warehouse|depot picks the Gazebo world (default warehouse),
 headless:=True hides the Gazebo window, use_rviz:=False skips RViz.
+
+slam_toolbox gets the workshop settings from config/slam_workshop.yaml, merged
+over its own defaults.
 """
 
 import os
+import tempfile
+
+import yaml
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -23,12 +29,35 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SLAM_WORKSHOP = os.path.join(HERE, "..", "config", "slam_workshop.yaml")
 
 # Spawn poses that match the worlds of nav2_minimal_tb4_sim.
 WORLDS = {
     "warehouse": {"x_pose": "2.0", "y_pose": "-19.65", "yaw": "1.57"},
     "depot": {"x_pose": "-8.0", "y_pose": "0.0", "yaw": "0.0"},
 }
+
+
+def workshop_params_file(bringup: str) -> str:
+    """Nav2's default params plus slam_toolbox defaults with workshop overrides.
+
+    nav2_bringup hands its params file to slam_toolbox only if it contains a
+    slam_toolbox section, so build one instead of copying all of Nav2's params.
+    """
+    with open(os.path.join(bringup, "params", "nav2_params.yaml")) as f:
+        params = yaml.safe_load(f)
+    slam_dir = get_package_share_directory("slam_toolbox")
+    with open(os.path.join(slam_dir, "config", "mapper_params_online_sync.yaml")) as f:
+        slam = yaml.safe_load(f)["slam_toolbox"]["ros__parameters"]
+    with open(SLAM_WORKSHOP) as f:
+        slam.update(yaml.safe_load(f)["slam_toolbox"]["ros__parameters"])
+    params["slam_toolbox"] = {"ros__parameters": slam}
+    out = tempfile.NamedTemporaryFile(
+        "w", prefix="workshop_", suffix=".yaml", delete=False
+    )
+    with out:
+        yaml.safe_dump(params, out)
+    return out.name
 
 
 def launch_simulation(context):
@@ -44,6 +73,7 @@ def launch_simulation(context):
             ),
             launch_arguments={
                 "slam": "True",
+                "params_file": workshop_params_file(bringup),
                 "world": os.path.join(worlds_dir, f"{world}.sdf"),
                 **WORLDS[world],
                 # The keepout and speed zone masks belong to the prebuilt maps

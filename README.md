@@ -30,6 +30,7 @@ https://pschnattinger.github.io/roscon_de_2027_navigation_workshop/
   and published to `ghcr.io/pschnattinger/roscon_de_2027_navigation_workshop`
 - `scripts/check_setup.sh`: pre-workshop check; run it on your laptop before the event
 - `launch/`: workshop launch files, run with `ros2 launch launch/<file>` (no build needed)
+- `config/`: workshop parameter files (e.g. the `slam_toolbox` settings)
 - `lichtblick/`: the workshop layout for Lichtblick
 - `maps/`: where your own maps are saved during the workshop
 - `docs/`: workshop documentation (Sphinx), published to GitHub Pages
