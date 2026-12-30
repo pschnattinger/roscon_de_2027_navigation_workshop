@@ -1,8 +1,6 @@
 {
   "name": "ROSCon DE 2027 Nav2 Workshop",
-  "build": {
-    "dockerfile": "Dockerfile"
-  },
+  "image": "ghcr.io/pschnattinger/roscon_de_2027_navigation_workshop:latest",
   "remoteUser": "ubuntu",
   "updateRemoteUserUID": true,
   "workspaceFolder": "/home/ubuntu/workshop",
