@@ -4,8 +4,79 @@ Mapping in the Minimal Simulation
 
 *Programme slot: 00:35 – 01:10*
 
-Teleoperating the simulated TurtleBot with ``slam_toolbox`` while the map builds up live in the Lichtblick Suite.
+You drive the simulated TurtleBot 4 through the depot while ``slam_toolbox``
+builds a map, and watch it grow live in the Lichtblick Suite. The map you save
+here is the one you navigate on for the rest of the workshop.
 
-.. note::
+Start mapping
+=============
 
-   This chapter is still being written.
+In a terminal inside the Dev Container:
+
+.. code-block:: bash
+
+   ros2 launch launch/mapping.launch.py
+
+This starts Gazebo with the depot, Nav2 with ``slam_toolbox`` instead of AMCL,
+RViz, and Lichtblick. No initial pose is needed: SLAM starts the map where the
+robot stands. Add ``headless:=True`` to hide the Gazebo window or
+``use_rviz:=False`` to skip RViz on a slow laptop.
+
+Open Lichtblick
+===============
+
+Lichtblick runs inside the container. Open this link in your browser; it
+connects to the robot directly:
+
+http://localhost:8090/?ds=foxglove-websocket&ds.url=ws://localhost:8765
+
+Then load the workshop layout: **Layouts → Import from file** and pick
+``lichtblick/workshop_layout.json`` from this repository. It shows the map,
+laser scan, costmaps, planned path and robot, plus a Teleop and a log panel.
+
+Drive and build the map
+=======================
+
+Drive with the arrow buttons of the **Teleop** panel in Lichtblick, or with the
+keyboard in a second terminal:
+
+.. code-block:: bash
+
+   ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
+
+``stamped:=true`` matters: Nav2 Lyrical expects ``geometry_msgs/TwistStamped``
+on ``/cmd_vel``. The Teleop panel can only send plain ``Twist``, so the launch
+file converts it with ``twist_stamper``.
+
+Tips for a good map:
+
+* Drive slowly and turn gently; fast turns smear the scan.
+* Return to places you have already mapped. These loop closures let
+  ``slam_toolbox`` correct the drift.
+* Nav2 is already running, so you can also send a goal into explored space with
+  the pose tool in the Lichtblick 3D panel.
+
+Save the map
+============
+
+When the depot looks complete, save the map from a second terminal:
+
+.. code-block:: bash
+
+   ros2 run nav2_map_server map_saver_cli -f maps/my_map \
+     --ros-args -p map_subscribe_transient_local:=true
+
+This writes ``maps/my_map.yaml`` and ``maps/my_map.pgm``. The repository folder
+is shared with your laptop, so the map stays there after the container stops.
+You use it in the next chapter.
+
+Lichtblick outside the workshop
+===============================
+
+The workshop serves the Lichtblick web build from the container, so you do not
+need to install anything. To use Lichtblick later with your own robots, install
+the desktop app from the `Lichtblick releases
+<https://github.com/lichtblick-suite/lichtblick/releases>`_ (``.deb`` for
+Ubuntu, also Windows and macOS) and connect with **Open connection → Foxglove
+WebSocket** to your robot's ``foxglove_bridge``. The `Lichtblick documentation
+<https://lichtblick-suite.github.io/docs/>`_ covers the panels in detail.
