@@ -45,8 +45,9 @@ keyboard in a second terminal:
    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
 
 ``stamped:=true`` matters: Nav2 Lyrical expects ``geometry_msgs/TwistStamped``
-on ``/cmd_vel``. The Teleop panel can only send plain ``Twist``, so the launch
-file converts it with ``twist_stamper``.
+on ``/cmd_vel``. The Teleop panel can only send plain ``Twist`` and never sends
+a stop, so ``launch/teleop_relay.py`` converts its commands and stops the robot
+half a second after you let go of a button.
 
 Tips for a good map:
 
