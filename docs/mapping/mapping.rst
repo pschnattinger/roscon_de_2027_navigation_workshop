@@ -52,10 +52,12 @@ otherwise be hidden underneath it.
 
 .. note::
 
-   The first time Lichtblick connects after the simulation starts, it can miss
-   the robot's fixed transforms: the laser scan and the robot model are then
-   missing and the 3D panel reports ``Missing transform``. Reload the page once
-   and they appear.
+   Open Lichtblick once the terminal shows
+   ``foxglove_bridge warmed up``, about half a minute after the start. The very
+   first connection to a freshly started bridge misses the robot's fixed
+   transforms, so the launch file makes that connection for you. If the laser
+   scan or the robot is still missing (``Missing transform`` in the 3D panel),
+   reload the page.
 
 Drive and build the map
 =======================

@@ -6,7 +6,9 @@ Both listen on localhost only, so nobody else on the network can reach them.
 
 Lichtblick's Teleop panel publishes geometry_msgs/Twist on /lichtblick/cmd_vel;
 teleop_relay.py turns that into the TwistStamped the robot expects on /cmd_vel
-and stops the robot when the panel goes quiet.
+and stops the robot when the panel goes quiet. bridge_warmup.py makes a first
+connection to the bridge so that Lichtblick's own first connection receives the
+latched static transforms (see the script for why).
 
     ros2 launch launch/lichtblick.launch.py
 """
@@ -64,6 +66,15 @@ def generate_launch_description() -> LaunchDescription:
         output="log",
     )
 
+    bridge_warmup = ExecuteProcess(
+        cmd=[
+            "python3",
+            os.path.join(HERE, "bridge_warmup.py"),
+            f"ws://127.0.0.1:{BRIDGE_PORT}",
+        ],
+        output="screen",
+    )
+
     url = (
         f"http://localhost:{WEB_PORT}/?ds=foxglove-websocket"
         f"&ds.url=ws://localhost:{BRIDGE_PORT}"
@@ -73,6 +84,7 @@ def generate_launch_description() -> LaunchDescription:
             bridge,
             web_server,
             teleop_relay,
+            bridge_warmup,
             LogInfo(msg=f"Lichtblick: open {url} in your browser"),
         ]
     )
