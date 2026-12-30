@@ -80,8 +80,11 @@ Container settings explained
    Lets the container, which runs with your user ID, open RViz and Gazebo
    windows on your desktop.
 
-``/dev/dri`` mount
-   Gives Gazebo and RViz access to your GPU.
+``--device=/dev/dri`` and ``postStartCommand``
+   Give Gazebo and RViz access to your Intel or AMD GPU. Passing the GPU as a
+   device, and opening up the container's own copy of the render device, is
+   what makes hardware rendering work. A plain bind mount of ``/dev/dri`` is
+   blocked by Docker and makes RViz flicker.
 
 Troubleshooting
 ===============
@@ -90,6 +93,17 @@ Gazebo is slow or shows a black window
    Try software rendering with ``export LIBGL_ALWAYS_SOFTWARE=1`` before
    launching. If it is still too slow, use the loopback simulator; every
    exercise after mapping works with it.
+
+The container does not start (``error gathering device information``)
+   Your machine has no ``/dev/dri``, for example inside a virtual machine.
+   Remove ``--device=/dev/dri`` from ``.devcontainer/devcontainer.json`` and
+   use software rendering as described above.
+
+Laptop with an NVIDIA GPU
+   With the proprietary NVIDIA driver, the container cannot use the NVIDIA GPU
+   and falls back to software rendering. If your laptop also has an Intel or
+   AMD GPU, that one is used instead. Either way, use the loopback simulator if
+   Gazebo is too slow.
 
 RViz or Gazebo does not open (``could not connect to display``)
    Run ``xhost +SI:localuser:$(id -un)`` on the host and reopen the container.

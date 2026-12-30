@@ -10,8 +10,10 @@
     "--name=roscon2027_nav2_workshop",
     "--network=host",
     "--ipc=host",
-    "--shm-size=1g"
+    "--shm-size=1g",
+    "--device=/dev/dri"
   ],
+  "postStartCommand": "sudo chmod a+rw /dev/dri/renderD* 2>/dev/null || true",
   "containerEnv": {
     "DISPLAY": "${localEnv:DISPLAY}",
     "QT_X11_NO_MITSHM": "1",
@@ -19,8 +21,7 @@
     "ROS_DOMAIN_ID": "0"
   },
   "mounts": [
-    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
-    "source=/dev/dri,target=/dev/dri,type=bind"
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
   ],
   "customizations": {
     "vscode": {
