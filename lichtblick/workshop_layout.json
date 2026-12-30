@@ -66,6 +66,9 @@
         },
         "/robot_description": {
           "visible": true
+        },
+        "/slam_toolbox/graph_visualization": {
+          "visible": true
         }
       },
       "publish": {

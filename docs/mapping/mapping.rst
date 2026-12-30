@@ -54,6 +54,10 @@ Tips for a good map:
 * Drive slowly and turn gently; fast turns smear the scan.
 * Return to places you have already mapped. These loop closures let
   ``slam_toolbox`` correct the drift.
+* Watch the pose graph in the Lichtblick 3D panel
+  (``/slam_toolbox/graph_visualization``): each node is a scan ``slam_toolbox``
+  kept, and the edges between them are the constraints it optimises. A new edge
+  between distant nodes is a loop closure. The graph updates every few seconds.
 * Nav2 is already running, so you can also send a goal into explored space with
   the pose tool in the Lichtblick 3D panel.
 
