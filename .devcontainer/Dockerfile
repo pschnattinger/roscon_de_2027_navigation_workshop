@@ -18,6 +18,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       sudo bash-completion nano tmux less \
     && rm -rf /var/lib/apt/lists/*
 
+# Lichtblick web build, served from the container by the workshop launch files
+# (see launch/). Bump the version here to update Lichtblick for everyone.
+ARG LICHTBLICK_VERSION=1.32.1
+RUN mkdir -p /opt/lichtblick \
+    && curl -fsSL "https://github.com/lichtblick-suite/lichtblick/releases/download/v${LICHTBLICK_VERSION}/lichtblick-web.tar.gz" \
+       | tar xz -C /opt/lichtblick \
+    && find /opt/lichtblick -name '*.map' -delete
+
 # nav2_docker installs Nav2 into /root/nav2_ws; let the non-root user read it.
 RUN chmod 755 /root
 
