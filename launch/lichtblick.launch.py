@@ -5,21 +5,24 @@ build (installed in the Dev Container image) on http://localhost:8090.
 Both listen on localhost only, so nobody else on the network can reach them.
 
 Lichtblick's Teleop panel publishes geometry_msgs/Twist on /lichtblick/cmd_vel;
-twist_stamper turns that into the TwistStamped the robot expects on /cmd_vel.
+teleop_relay.py turns that into the TwistStamped the robot expects on /cmd_vel
+and stops the robot when the panel goes quiet.
 
     ros2 launch launch/lichtblick.launch.py
 """
+
+import os
 
 from launch import LaunchDescription
 from launch.actions import ExecuteProcess, IncludeLaunchDescription, LogInfo
 from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
-from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 BRIDGE_PORT = "8765"
 WEB_PORT = "8090"
 LICHTBLICK_DIR = "/opt/lichtblick"
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -50,11 +53,15 @@ def generate_launch_description() -> LaunchDescription:
         output="log",
     )
 
-    teleop_stamper = Node(
-        package="twist_stamper",
-        executable="twist_stamper",
-        parameters=[{"frame_id": "base_link", "use_sim_time": True}],
-        remappings=[("cmd_vel_in", "/lichtblick/cmd_vel"), ("cmd_vel_out", "/cmd_vel")],
+    teleop_relay = ExecuteProcess(
+        cmd=[
+            "python3",
+            os.path.join(HERE, "teleop_relay.py"),
+            "--ros-args",
+            "-p",
+            "use_sim_time:=true",
+        ],
+        output="log",
     )
 
     url = (
@@ -65,7 +72,7 @@ def generate_launch_description() -> LaunchDescription:
         [
             bridge,
             web_server,
-            teleop_stamper,
+            teleop_relay,
             LogInfo(msg=f"Lichtblick: open {url} in your browser"),
         ]
     )
