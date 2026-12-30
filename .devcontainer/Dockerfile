@@ -31,3 +31,10 @@ RUN printf 'source /opt/ros/%s/setup.bash\nsource /root/nav2_ws/install/setup.ba
       "${ROS_DISTRO}" >> /etc/bash.bashrc
 
 USER ${USERNAME}
+
+# Pre-fetch the Gazebo Fuel models the minimal sim worlds load at startup
+# (~125 MB), so the simulation works without internet on the day.
+RUN bash -c 'source /opt/ros/${ROS_DISTRO}/setup.bash \
+    && for m in $(grep -rhoE "https://fuel[^<\" ]+" \
+         /opt/ros/${ROS_DISTRO}/share/nav2_minimal_tb*_sim | sort -u); do \
+         gz fuel download -u "$m" || exit 1; done'
