@@ -14,9 +14,7 @@ over its own defaults.
 """
 
 import os
-import tempfile
-
-import yaml
+import sys
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -29,43 +27,20 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SLAM_WORKSHOP = os.path.join(HERE, "..", "config", "slam_workshop.yaml")
+sys.path.insert(0, HERE)
+from workshop_common import (  # noqa: E402
+    REPO,
+    WORLDS,
+    workshop_params_file,
+    world_file,
+)
 
-# Spawn poses that match the worlds of nav2_minimal_tb4_sim.
-WORLDS = {
-    "warehouse": {"x_pose": "2.0", "y_pose": "-19.65", "yaw": "1.57"},
-    "depot": {"x_pose": "-8.0", "y_pose": "0.0", "yaw": "0.0"},
-}
-
-
-def workshop_params_file(bringup: str) -> str:
-    """Nav2's default params plus slam_toolbox defaults with workshop overrides.
-
-    nav2_bringup hands its params file to slam_toolbox only if it contains a
-    slam_toolbox section, so build one instead of copying all of Nav2's params.
-    """
-    with open(os.path.join(bringup, "params", "nav2_params.yaml")) as f:
-        params = yaml.safe_load(f)
-    slam_dir = get_package_share_directory("slam_toolbox")
-    with open(os.path.join(slam_dir, "config", "mapper_params_online_sync.yaml")) as f:
-        slam = yaml.safe_load(f)["slam_toolbox"]["ros__parameters"]
-    with open(SLAM_WORKSHOP) as f:
-        slam.update(yaml.safe_load(f)["slam_toolbox"]["ros__parameters"])
-    params["slam_toolbox"] = {"ros__parameters": slam}
-    out = tempfile.NamedTemporaryFile(
-        "w", prefix="workshop_", suffix=".yaml", delete=False
-    )
-    with out:
-        yaml.safe_dump(params, out)
-    return out.name
+SLAM_WORKSHOP = os.path.join(REPO, "config", "slam_workshop.yaml")
 
 
 def launch_simulation(context):
     world = LaunchConfiguration("world").perform(context)
     bringup = get_package_share_directory("nav2_bringup")
-    worlds_dir = os.path.join(
-        get_package_share_directory("nav2_minimal_tb4_sim"), "worlds"
-    )
     return [
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
@@ -73,8 +48,8 @@ def launch_simulation(context):
             ),
             launch_arguments={
                 "slam": "True",
-                "params_file": workshop_params_file(bringup),
-                "world": os.path.join(worlds_dir, f"{world}.sdf"),
+                "params_file": workshop_params_file(slam_overrides=SLAM_WORKSHOP),
+                "world": world_file(world),
                 **WORLDS[world],
                 # The keepout and speed zone masks belong to the prebuilt maps
                 # and only produce errors while a new map is being built.
