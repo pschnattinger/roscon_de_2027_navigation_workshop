@@ -19,6 +19,21 @@ extension. Then pull the image at home; it is about 10 GB:
    docker pull ghcr.io/pschnattinger/roscon_de_2027_navigation_workshop:latest
    git clone https://github.com/pschnattinger/roscon_de_2027_navigation_workshop.git
 
+Then run the setup check from the cloned folder, on your laptop and not
+inside the container. It takes about two minutes:
+
+.. code-block:: bash
+
+   cd roscon_de_2027_navigation_workshop
+   ./scripts/check_setup.sh
+
+It checks Docker, VS Code, your display and your GPU, and lets Nav2 drive a
+robot once in the loopback simulator. It ends with
+``Result: ready for the workshop`` or a list of what failed. Warnings, for
+example software rendering on an NVIDIA-only laptop, still let you take part.
+If something fails, please send the output to the organisers before the
+workshop.
+
 Open the cloned folder in VS Code and choose **Reopen in Container**.
 
 What is inside
