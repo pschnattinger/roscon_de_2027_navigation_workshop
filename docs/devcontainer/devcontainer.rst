@@ -4,8 +4,99 @@ Dev Container Setup
 
 *Programme slot: 00:15 – 00:35*
 
-Setting up the pre-built Dev Container, what is new in Nav2 Lyrical, and how the Gazebo minimal simulation and the loopback simulator relate to each other.
+Everything in this workshop runs in one pre-built Dev Container, so every
+participant starts from the same setup and no time is lost to installing
+packages on the conference network.
+
+Before the workshop
+===================
+
+You need a laptop with Ubuntu, Docker, and VS Code with the *Dev Containers*
+extension. Then pull the image at home; it is about 10 GB:
+
+.. code-block:: bash
+
+   docker pull ghcr.io/pschnattinger/roscon_de_2027_navigation_workshop:latest
+   git clone https://github.com/pschnattinger/roscon_de_2027_navigation_workshop.git
+
+Open the cloned folder in VS Code and choose **Reopen in Container**.
+
+What is inside
+==============
+
+The image builds on the official Nav2 image
+``ghcr.io/ros-navigation/nav2_docker:lyrical-1.5.4-standard`` and adds:
+
+* ROS 2 Lyrical with Nav2 1.5.4, RViz and Gazebo Jetty
+* the Nav2 loopback simulator (``nav2_loopback_sim``)
+* the Nav2 minimal TurtleBot 3 and 4 simulations
+* ``slam_toolbox`` for mapping
+* ``foxglove_bridge``, which the Lichtblick Suite connects to
+* ``teleop_twist_keyboard`` and the usual build tools (``colcon``, ``rosdep``)
+
+The two simulators
+==================
+
+**Gazebo (minimal TurtleBot simulation)** simulates physics and sensors. We use
+it for mapping and for navigating on your own map.
+
+**Loopback simulator** has no physics at all: it integrates the velocity
+command into the robot pose and publishes TF and odometry. It runs on any
+laptop, regardless of graphics performance, so we use it for MPPI tuning and
+for testing your own controller plugin.
+
+Check that it works
+===================
+
+Inside the container terminal, start Nav2 with the loopback simulator:
+
+.. code-block:: bash
+
+   ros2 launch nav2_bringup tb4_loopback_simulation_launch.py
+
+The loopback simulator waits for an initial pose. Set one in RViz with
+**2D Pose Estimate**, then send a goal with **Nav2 Goal**. The robot should
+drive to it.
+
+Then check Gazebo. The launch file starts Gazebo without its window by
+default, so pass ``headless:=False``:
+
+.. code-block:: bash
+
+   ros2 launch nav2_bringup tb4_simulation_launch.py headless:=False
+
+Set the initial pose where the robot stands in the depot, then send a goal as
+before. The depot and its models are already in the image, so Gazebo starts
+without internet access.
+
+Container settings explained
+============================
+
+``ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST``
+   About 20 participants share one Wi-Fi. This keeps your ROS 2 nodes visible
+   only on your own laptop.
+
+``xhost`` in ``initializeCommand``
+   Lets the container, which runs with your user ID, open RViz and Gazebo
+   windows on your desktop.
+
+``/dev/dri`` mount
+   Gives Gazebo and RViz access to your GPU.
+
+Troubleshooting
+===============
+
+Gazebo is slow or shows a black window
+   Try software rendering with ``export LIBGL_ALWAYS_SOFTWARE=1`` before
+   launching. If it is still too slow, use the loopback simulator; every
+   exercise after mapping works with it.
+
+RViz or Gazebo does not open (``could not connect to display``)
+   Run ``xhost +SI:localuser:$(id -un)`` on the host and reopen the container.
+
+What is new in Nav2 Lyrical
+===========================
 
 .. note::
 
-   This chapter is still being written.
+   This section is still being written.
