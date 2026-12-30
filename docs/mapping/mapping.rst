@@ -32,7 +32,17 @@ http://localhost:8090/?ds=foxglove-websocket&ds.url=ws://localhost:8765
 
 Then load the workshop layout: **Layouts → Import from file** and pick
 ``lichtblick/workshop_layout.json`` from this repository. It shows the map,
-laser scan, costmaps, planned path and robot, plus a Teleop and a log panel.
+laser scan, costmaps, planned path, robot and the ``slam_toolbox`` pose graph,
+plus a Teleop and a log panel. The map is drawn slightly transparent on
+purpose: lines that lie on the ground, such as the pose graph edges, would
+otherwise be hidden underneath it.
+
+.. note::
+
+   Open or reload Lichtblick only after the simulation is up. If the laser
+   scan or the robot is missing (``Missing transform`` in the 3D panel), the
+   page connected before the robot's fixed transforms were published. Reload
+   the page and they appear.
 
 Drive and build the map
 =======================
