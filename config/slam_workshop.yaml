@@ -1,0 +1,10 @@
+# Workshop settings for slam_toolbox. mapping.launch.py merges these over
+# slam_toolbox's own online (sync) defaults; everything not listed stays default.
+slam_toolbox:
+  ros__parameters:
+    # The simulated lidar has 1 degree resolution. Beyond about 8 m its rays are
+    # further apart than the 5 cm map cells, which leaves far walls dotted and
+    # free space speckled. Default: 20.0
+    max_laser_range: 8.0
+    # Redraw the map every second so it grows smoothly in Lichtblick. Default: 5.0
+    map_update_interval: 1.0

@@ -14,9 +14,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-${ROS_DISTRO}-slam-toolbox \
       ros-${ROS_DISTRO}-foxglove-bridge \
       ros-${ROS_DISTRO}-teleop-twist-keyboard \
+      python3-websockets \
       ros-dev-tools \
       sudo bash-completion nano tmux less \
     && rm -rf /var/lib/apt/lists/*
+
+# Lichtblick web build, served from the container by the workshop launch files
+# (see launch/). Bump the version here to update Lichtblick for everyone.
+ARG LICHTBLICK_VERSION=1.32.1
+RUN mkdir -p /opt/lichtblick \
+    && curl -fsSL "https://github.com/lichtblick-suite/lichtblick/releases/download/v${LICHTBLICK_VERSION}/lichtblick-web.tar.gz" \
+       | tar xz -C /opt/lichtblick \
+    && find /opt/lichtblick -name '*.map' -delete
 
 # nav2_docker installs Nav2 into /root/nav2_ws; let the non-root user read it.
 RUN chmod 755 /root
@@ -32,9 +41,7 @@ RUN printf 'source /opt/ros/%s/setup.bash\nsource /root/nav2_ws/install/setup.ba
 
 USER ${USERNAME}
 
-# Pre-fetch the Gazebo Fuel models the minimal sim worlds load at startup
-# (~125 MB), so the simulation works without internet on the day.
-RUN bash -c 'source /opt/ros/${ROS_DISTRO}/setup.bash \
-    && for m in $(grep -rhoE "https://fuel[^<\" ]+" \
-         /opt/ros/${ROS_DISTRO}/share/nav2_minimal_tb*_sim | sort -u); do \
-         gz fuel download -u "$m" || exit 1; done'
+# Pre-fetch the Gazebo Fuel models the minimal sim worlds load at startup,
+# including nested ones, so the simulation works without internet on the day.
+COPY prefetch_fuel_models.sh /tmp/prefetch_fuel_models.sh
+RUN bash /tmp/prefetch_fuel_models.sh
