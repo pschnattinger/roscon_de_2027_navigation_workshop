@@ -22,22 +22,38 @@ def generate_launch_description() -> LaunchDescription:
     bridge = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             PathJoinSubstitution(
-                [FindPackageShare("foxglove_bridge"), "launch", "foxglove_bridge_launch.xml"]
+                [
+                    FindPackageShare("foxglove_bridge"),
+                    "launch",
+                    "foxglove_bridge_launch.xml",
+                ]
             )
         ),
         launch_arguments={"address": "127.0.0.1", "port": BRIDGE_PORT}.items(),
     )
 
     web_server = ExecuteProcess(
-        cmd=["python3", "-m", "http.server", WEB_PORT, "--bind", "127.0.0.1",
-             "--directory", LICHTBLICK_DIR],
+        cmd=[
+            "python3",
+            "-m",
+            "http.server",
+            WEB_PORT,
+            "--bind",
+            "127.0.0.1",
+            "--directory",
+            LICHTBLICK_DIR,
+        ],
         output="log",
     )
 
-    url = (f"http://localhost:{WEB_PORT}/?ds=foxglove-websocket"
-           f"&ds.url=ws://localhost:{BRIDGE_PORT}")
-    return LaunchDescription([
-        bridge,
-        web_server,
-        LogInfo(msg=f"Lichtblick: open {url} in your browser"),
-    ])
+    url = (
+        f"http://localhost:{WEB_PORT}/?ds=foxglove-websocket"
+        f"&ds.url=ws://localhost:{BRIDGE_PORT}"
+    )
+    return LaunchDescription(
+        [
+            bridge,
+            web_server,
+            LogInfo(msg=f"Lichtblick: open {url} in your browser"),
+        ]
+    )

@@ -45,11 +45,17 @@ def generate_launch_description() -> LaunchDescription:
         PythonLaunchDescriptionSource(os.path.join(HERE, "lichtblick.launch.py"))
     )
 
-    return LaunchDescription([
-        DeclareLaunchArgument("headless", default_value="False",
-                              description="Hide the Gazebo window"),
-        DeclareLaunchArgument("use_rviz", default_value="True",
-                              description="Start RViz next to Lichtblick"),
-        simulation,
-        lichtblick,
-    ])
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument(
+                "headless", default_value="False", description="Hide the Gazebo window"
+            ),
+            DeclareLaunchArgument(
+                "use_rviz",
+                default_value="True",
+                description="Start RViz next to Lichtblick",
+            ),
+            simulation,
+            lichtblick,
+        ]
+    )
