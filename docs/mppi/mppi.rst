@@ -249,6 +249,34 @@ Three things to take from this:
   where the robot is. The global plan keeps following the robot, so a loose
   controller never drifts far from it.
 
+Switch the path critics off
+---------------------------
+
+Want to see what the path critics do? Switch all three off:
+
+.. code-block:: bash
+
+   ros2 param load /controller_server config/mppi_off_path.yaml
+
+The CostCritic still keeps the robot away from obstacles and the GoalCritic
+still pulls it in once it is close to the goal, but nothing pulls it along
+the global path any more. It crawls and drifts away from the path: in the
+scenarios below it needed 104 s instead of 28 s for the straight aisle, and on
+the two curvy routes Nav2 gave up. Load ``config/mppi_default_path.yaml`` to get it back on track.
+
+To make the difference easy to see, the routes below were planned only once
+(``--plan-once``, see below) instead of every second. Strict and loose still
+almost overlap; without the path critics the robot gets lost:
+
+.. figure:: ../assets/mppi/path_critics_strict_loose_off.png
+   :alt: Driven paths with strict, loose and no path critics on the warehouse map
+   :width: 100%
+   :align: center
+
+   Driven paths on Nav2's warehouse map: strict (blue), loose (orange) and
+   path critics off (red). The robot starts at the black dot; stars mark
+   where each run ended.
+
 Run the scenarios yourself
 --------------------------
 
@@ -271,6 +299,10 @@ a box in the aisle that is not on the map:
    ros2 launch launch/navigation.launch.py \
      map:=/root/nav2_ws/install/nav2_bringup/share/nav2_bringup/maps/warehouse.yaml
    python3 scripts/mppi_scenarios.py --gazebo
+
+Add ``--plan-once`` to plan each route only once, and
+``--variants strict,loose,off`` to compare the path critics switched off.
+Without them a route takes several times as long, or fails.
 
 Change a variant file, or add your own as ``config/mppi_<name>_path.yaml``
 and pass ``--variants default,<name>``, to see whether your tuning helps.
