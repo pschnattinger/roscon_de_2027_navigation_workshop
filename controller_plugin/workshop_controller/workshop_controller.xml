@@ -1,0 +1,9 @@
+<!-- Tells pluginlib which class this library provides and which base class it
+     implements. Nav2 loads it by the type name, set as FollowPath.plugin. -->
+<class_libraries>
+  <library path="workshop_controller">
+    <class type="workshop_controller::CarrotController" base_class_type="nav2_core::Controller">
+      <description>Steers towards a carrot point a fixed distance ahead on the path.</description>
+    </class>
+  </library>
+</class_libraries>
