@@ -109,12 +109,16 @@ See the candidates
 ==================
 
 Import ``lichtblick/mppi_layout.json`` in Lichtblick (**Layouts → Import from
-file**). It follows the robot from close up and shows, besides the map, scan
+file**). It follows the robot from above and shows, besides the map, scan
 and global plan:
 
 * the **candidate trajectories**: every 25th of the 2000 rollouts, coloured
   from green (cheap) through yellow to red (expensive), collisions in magenta;
 * the **optimal trajectory** in blue: what MPPI will actually drive.
+
+In the loopback simulator the scan is computed from the map, so its red points
+sit exactly on the map's walls, and white is free floor. If you see only white,
+zoom out with the mouse wheel.
 
 Send a goal and watch the fan of candidates swing towards the plan.
 
