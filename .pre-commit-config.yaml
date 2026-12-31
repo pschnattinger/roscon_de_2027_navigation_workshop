@@ -31,6 +31,7 @@ repos:
     hooks:
       - id: clang-format
         args: [--style=file]
+        types_or: [c++, c]  # .clang-format only defines C++ style
   - repo: https://github.com/cpplint/cpplint
     rev: 1.6.1
     hooks:
