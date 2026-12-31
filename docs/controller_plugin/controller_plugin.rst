@@ -119,9 +119,12 @@ The log shows the plugin being loaded:
    [controller_server]: Created controller : FollowPath of type workshop_controller::CarrotController
    [controller_server]: Configured FollowPath (lookahead 0.60 m)
 
-Send a goal in Lichtblick. The robot does not move: the skeleton returns zero
-velocity, and after 10 s the progress checker aborts with *Failed to make
-progress*. Your plugin is loaded and called; now make it drive.
+Send a goal in Lichtblick. The robot does not drive to it: the skeleton
+returns zero velocity, and after 10 s the progress checker aborts with *Failed
+to make progress*. The behaviour tree then tries its recoveries, so the robot
+spins, waits and backs up, and it retries the goal for a few minutes. That is
+Nav2 working as intended. Your plugin is loaded and called; stop the launch
+with ``Ctrl+C`` and make it drive.
 
 Make it drive
 =============
