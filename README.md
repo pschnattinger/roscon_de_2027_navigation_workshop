@@ -15,8 +15,9 @@ https://pschnattinger.github.io/roscon_de_2027_navigation_workshop/
 | 00:15 – 00:35 | Dev Container setup and what is new in Nav2 Lyrical  |
 | 00:35 – 01:10 | Mapping in the Nav2 minimal simulation (Lichtblick)  |
 | 01:10 – 01:50 | Nav2 on your own map                                 |
-| 01:50 – 02:55 | How MPPI works, tuning and an omnidirectional base   |
-| 02:55 – 04:00 | Writing your own controller plugin                   |
+| 01:50 – 02:05 | Break                                                |
+| 02:05 – 03:05 | How MPPI works, tuning and an omnidirectional base   |
+| 03:05 – 04:00 | Writing your own controller plugin                   |
 
 ## Requirements
 
