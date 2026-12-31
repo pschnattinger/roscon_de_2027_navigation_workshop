@@ -2,7 +2,7 @@
 Writing Your Own Controller Plugin
 ==================================
 
-*Programme slot: 02:55 – 04:00*
+*Programme slot: 03:05 – 04:00*
 
 MPPI is one controller plugin among several. In this chapter you write your
 own: a carrot follower that steers towards a point a fixed distance ahead on

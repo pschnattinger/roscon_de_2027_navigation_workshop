@@ -2,7 +2,7 @@
 How MPPI Works
 ==============
 
-*Programme slot: 01:50 – 02:55*
+*Programme slot: 02:05 – 03:05, after a 15-minute break*
 
 MPPI (Model Predictive Path Integral) is the default controller in Nav2
 Lyrical. Instead of computing one optimal command, it tries thousands of
