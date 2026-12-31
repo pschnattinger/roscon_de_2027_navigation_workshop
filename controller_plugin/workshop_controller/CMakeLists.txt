@@ -15,6 +15,7 @@ find_package(nav2_util REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(tf2 REQUIRED)
 
 # The exercise lives in src/. To build the reference solution instead:
 #   colcon build --cmake-args -DUSE_SOLUTION=ON
@@ -38,7 +39,8 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
   nav2_ros_common::nav2_ros_common
   nav2_util::nav2_util_core
   pluginlib::pluginlib
-  rclcpp::rclcpp)
+  rclcpp::rclcpp
+  tf2::tf2)
 
 # Register the plugin description with pluginlib.
 pluginlib_export_plugin_description_file(nav2_core workshop_controller.xml)
@@ -52,5 +54,5 @@ install(DIRECTORY include/ DESTINATION include/${PROJECT_NAME})
 
 ament_export_targets(${PROJECT_NAME})
 ament_export_dependencies(geometry_msgs nav2_core nav2_costmap_2d nav2_ros_common
-  nav2_util nav_msgs pluginlib rclcpp)
+  nav2_util nav_msgs pluginlib rclcpp tf2)
 ament_package()
