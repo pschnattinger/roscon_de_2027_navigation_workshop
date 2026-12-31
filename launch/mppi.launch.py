@@ -82,7 +82,11 @@ def launch_simulation(context):
 
 def generate_launch_description() -> LaunchDescription:
     lichtblick = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(HERE, "lichtblick.launch.py"))
+        PythonLaunchDescriptionSource(os.path.join(HERE, "lichtblick.launch.py")),
+        # Only MPPI's parameters, so the Parameters panel stays readable.
+        launch_arguments={
+            "param_whitelist": "['^/controller_server\\.FollowPath\\..*']"
+        }.items(),
     )
     return LaunchDescription(
         [

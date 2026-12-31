@@ -128,6 +128,9 @@
     "RosOut!workshop": {
       "searchTerms": [],
       "minLogLevel": 3
+    },
+    "Parameters!workshop": {
+      "title": "Parameters"
     }
   },
   "globalVariables": {},
@@ -137,13 +140,18 @@
   },
   "layout": {
     "direction": "row",
-    "splitPercentage": 72,
+    "splitPercentage": 62,
     "first": "3D!workshop",
     "second": {
       "direction": "column",
-      "splitPercentage": 45,
+      "splitPercentage": 30,
       "first": "Teleop!workshop",
-      "second": "RosOut!workshop"
+      "second": {
+        "direction": "column",
+        "splitPercentage": 70,
+        "first": "Parameters!workshop",
+        "second": "RosOut!workshop"
+      }
     }
   }
 }

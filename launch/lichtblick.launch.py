@@ -10,15 +10,23 @@ and stops the robot when the panel goes quiet. bridge_warmup.py makes a first
 connection to the bridge so that Lichtblick's own first connection receives the
 latched static transforms (see the script for why).
 
+param_whitelist limits the parameters Lichtblick's Parameters panel lists,
+e.g. param_whitelist:="['^/controller_server\\.FollowPath\\..*']".
+
     ros2 launch launch/lichtblick.launch.py
 """
 
 import os
 
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, IncludeLaunchDescription, LogInfo
+from launch.actions import (
+    DeclareLaunchArgument,
+    ExecuteProcess,
+    IncludeLaunchDescription,
+    LogInfo,
+)
 from launch.launch_description_sources import AnyLaunchDescriptionSource
-from launch.substitutions import PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
 BRIDGE_PORT = "8765"
@@ -38,7 +46,11 @@ def generate_launch_description() -> LaunchDescription:
                 ]
             )
         ),
-        launch_arguments={"address": "127.0.0.1", "port": BRIDGE_PORT}.items(),
+        launch_arguments={
+            "address": "127.0.0.1",
+            "port": BRIDGE_PORT,
+            "param_whitelist": LaunchConfiguration("param_whitelist"),
+        }.items(),
     )
 
     web_server = ExecuteProcess(
@@ -81,6 +93,11 @@ def generate_launch_description() -> LaunchDescription:
     )
     return LaunchDescription(
         [
+            DeclareLaunchArgument(
+                "param_whitelist",
+                default_value="['.*']",
+                description="Regexes of the parameters Lichtblick may see and set",
+            ),
             bridge,
             web_server,
             teleop_relay,
