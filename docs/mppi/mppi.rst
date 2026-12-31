@@ -26,6 +26,11 @@ built the map, and starts Lichtblick and RViz (``use_rviz:=False`` skips RViz).
 The MPPI parameters come from ``config/mppi_diff_drive.yaml``. Keep that file
 open: its comments follow the same four steps as this section.
 
+To put the robot somewhere else, set a pose with Lichtblick's or RViz's pose
+tool: the loopback simulator jumps the robot there. The launch file then
+clears the local costmap, which would otherwise keep the obstacles from the
+old place next to the robot (``launch/clear_costmap_on_teleport.py``).
+
 One MPPI cycle
 ==============
 

@@ -59,6 +59,11 @@ def launch_simulation(context):
                 "use_rviz": LaunchConfiguration("use_rviz"),
             }.items(),
         ),
+        # Teleports leave ghost obstacles in the local costmap; clear it.
+        ExecuteProcess(
+            cmd=["python3", os.path.join(HERE, "clear_costmap_on_teleport.py")],
+            output="log",
+        ),
         # Wait for the loopback simulator to subscribe, then place the robot.
         ExecuteProcess(
             cmd=[
