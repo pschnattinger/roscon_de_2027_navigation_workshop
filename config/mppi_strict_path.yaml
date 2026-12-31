@@ -15,9 +15,11 @@ controller_server:
       PathFollowCritic:
         # Aim at a point only a few path poses ahead of the furthest reached
         # one, so the robot cannot shortcut corners.
+        enabled: true                # default true
         cost_weight: 10.0            # default 5.0
         offset_from_furthest: 3      # default 5
       PathAngleCritic:
         # Turn to face along the path early.
+        enabled: true                # default true
         cost_weight: 6.0             # default 2.0
         max_angle_to_furthest: 0.5   # default 1.0 rad

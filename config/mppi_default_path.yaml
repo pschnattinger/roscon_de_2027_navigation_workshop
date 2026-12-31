@@ -8,8 +8,10 @@ controller_server:
         cost_weight: 14.0
         trajectory_point_step: 4
       PathFollowCritic:
+        enabled: true
         cost_weight: 5.0
         offset_from_furthest: 5
       PathAngleCritic:
+        enabled: true
         cost_weight: 2.0
         max_angle_to_furthest: 1.0

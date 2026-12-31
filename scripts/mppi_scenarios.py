@@ -53,6 +53,11 @@ OBSTACLE_SCENARIOS = [
     ("box in aisle, northbound", None, None, None, 2.0, -6.0, 1.57),
     ("box in aisle, southbound", None, None, None, 2.0, -19.65, -1.57),
 ]
+# Plan once instead of every second, so the robot has to follow one fixed path.
+PLAN_ONCE_BT = (
+    "/root/nav2_ws/install/nav2_bt_navigator/share/nav2_bt_navigator/"
+    "behavior_trees/navigate_w_replanning_only_if_path_becomes_invalid.xml"
+)
 BOX_SDF = (
     "<sdf version='1.6'><model name='workshop_box'><static>true</static>"
     "<link name='link'><collision name='c'><geometry><box><size>0.6 0.6 1.0</size>"
@@ -128,6 +133,7 @@ class Runner(Node):
         self.tf = Buffer()
         TransformListener(self.tf, self)
         self.plan, self.min_range = [], float("inf")
+        self.behavior_tree = ""  # empty: the navigator's default (replan at 1 Hz)
         self.create_subscription(Path, "plan", self.on_plan, 1)
         self.create_subscription(
             LaserScan, "scan", self.on_scan, qos_profile_sensor_data
@@ -196,6 +202,7 @@ class Runner(Node):
             self.teleport(*start)
         self.plan, self.min_range, track, dev = [], float("inf"), [], []
         target = NavigateToPose.Goal()
+        target.behavior_tree = self.behavior_tree
         target.pose = PoseStamped()
         target.pose.header.frame_id = "map"
         target.pose.pose.position.x, target.pose.pose.position.y = goal[0], goal[1]
@@ -229,9 +236,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--variants", default="default,strict,loose")
     parser.add_argument("--gazebo", action="store_true", help="obstacle scenario")
+    parser.add_argument(
+        "--plan-once", action="store_true", help="plan once, do not replan at 1 Hz"
+    )
     args = parser.parse_args()
     rclpy.init()
     runner, rows = Runner(), []
+    if args.plan_once:
+        runner.behavior_tree = PLAN_ONCE_BT
     scenarios = SCENARIOS
     if args.gazebo:
         scenarios = OBSTACLE_SCENARIOS

@@ -13,9 +13,11 @@ controller_server:
       PathFollowCritic:
         # Aim far ahead along the path: the robot heads for that point
         # directly and cuts corners on the way.
+        enabled: true                # default true
         cost_weight: 5.0             # default 5.0
         offset_from_furthest: 30     # default 5
       PathAngleCritic:
         # Only correct the heading when it is far off.
+        enabled: true                # default true
         cost_weight: 1.0             # default 2.0
         max_angle_to_furthest: 1.4   # default 1.0 rad
