@@ -131,6 +131,38 @@ Red ``Failed to retrieve parameters from node ...`` lines in Lichtblick's log
 What is new in Nav2 Lyrical
 ===========================
 
-.. note::
+Most of you know Nav2 from Jazzy. Kilted and Lyrical came after it; these are
+the changes you meet in this workshop. The full lists are in the official
+migration guides `Jazzy to Kilted`_ and `Kilted to Lyrical`_.
 
-   This section is still being written.
+.. _Jazzy to Kilted: https://docs.nav2.org/rolling/configuration_and_development/migration_guides/jazzy/Jazzy/
+.. _Kilted to Lyrical: https://docs.nav2.org/rolling/configuration_and_development/migration_guides/kilted/Kilted/
+
+Since Jazzy (new in Kilted):
+
+* **TwistStamped on cmd_vel by default.** Velocity commands carry a header;
+  that is why teleop needs ``stamped:=true`` (mapping chapter).
+* **Loopback simulator.** Nav2 without physics, used from the MPPI chapter on.
+  In Lyrical it was rewritten in C++.
+* **MPPI rewritten with Eigen**, about 40 % faster, and it publishes its
+  optimal trajectory, the blue line in Lichtblick.
+* **Route server** for planning on a route graph, and keepout and speed zones
+  in the default bringup.
+
+New in Lyrical:
+
+* **nav2_ros_common.** Nav2's own ``nav2::LifecycleNode``, publishers,
+  subscriptions and parameter helpers such as ``declare_or_get_parameter``
+  replace the ``rclcpp_lifecycle`` and ``nav2_util`` versions. Every plugin
+  uses them (controller plugin chapter).
+* **Path handling in the controller server.** A path handler plugin prunes the
+  global path and transforms it before the controller sees it; controllers get
+  the transformed plan in ``computeVelocityCommands`` and no longer do this
+  themselves (controller plugin chapter).
+* **MPPI per-critic cost visualisation.** Colour the candidate trajectories by
+  one critic's cost with ``critic_index_to_visualize`` (MPPI chapter).
+* **MPPI motion models as plugins**, for example
+  ``mppi::DiffDriveMotionModel``, and an optimal trajectory validator plugin
+  (MPPI chapter).
+* **New goal checkers**: an axis goal checker and an adaptive tolerance goal
+  checker next to the simple one.
