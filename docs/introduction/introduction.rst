@@ -61,3 +61,56 @@ grids where each cell holds a cost from free to lethal.
 The inflation layer is why the robot keeps a distance from walls: costs fall
 off from the obstacle outwards, and the planner and the controller's critics
 avoid high costs.
+
+Plugins everywhere
+==================
+
+Almost every box above loads its algorithm as a **plugin**, chosen by name in
+the parameters. Each plugin implements a base class from ``nav2_core`` or
+``nav2_costmap_2d``:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Base class
+     - Default plugin
+     - In this workshop
+   * - ``nav2_core::GlobalPlanner``
+     - ``nav2_navfn_planner::NavfnPlanner``
+     - navigation chapter
+   * - ``nav2_core::Controller``
+     - ``nav2_mppi_controller::MPPIController``
+     - MPPI chapter, your own plugin
+   * - ``nav2_core::PathHandler``
+     - ``nav2_controller::FeasiblePathHandler``
+     - your own plugin
+   * - ``nav2_core::GoalChecker``
+     - ``nav2_controller::SimpleGoalChecker``
+     -
+   * - ``nav2_core::ProgressChecker``
+     - ``nav2_controller::SimpleProgressChecker``
+     -
+   * - ``nav2_core::Behavior``
+     - ``nav2_behaviors::Spin``, ``BackUp`` …
+     -
+   * - ``nav2_core::Smoother``
+     - ``nav2_smoother::SimpleSmoother``
+     -
+   * - ``nav2_costmap_2d::Layer``
+     - ``StaticLayer``, ``ObstacleLayer``, ``InflationLayer`` …
+     -
+
+Behaviour tree nodes are plugins too, and MPPI's critics and motion models are
+plugins inside the controller plugin. You meet them in the MPPI chapter; in the
+last chapter you write a ``nav2_core::Controller`` yourself.
+
+In this workshop
+================
+
+The servers and their parameters are the same in every chapter; only the
+simulator and the localisation change:
+
+* **Mapping:** Gazebo, ``slam_toolbox`` instead of ``map_server`` and ``amcl``.
+* **Navigation:** Gazebo, your map with ``map_server`` and ``amcl``.
+* **MPPI and your own plugin:** the loopback simulator on your map. It has no
+  physics and sets the robot's pose itself, so ``amcl`` is not needed.
