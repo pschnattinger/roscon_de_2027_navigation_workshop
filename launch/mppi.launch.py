@@ -31,8 +31,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from workshop_common import REPO, workshop_params_file  # noqa: E402
 
-INITIAL_POSE = "{header: {frame_id: map}, pose: {pose: {orientation: {w: 1.0}}}}"
-
 
 def _repo_path(path: str) -> str:
     return path if os.path.isabs(path) else os.path.join(REPO, path)
@@ -66,20 +64,7 @@ def launch_simulation(context):
         ),
         # Wait for the loopback simulator to subscribe, then place the robot.
         ExecuteProcess(
-            cmd=[
-                "ros2",
-                "topic",
-                "pub",
-                "--wait-matching-subscriptions",
-                "1",
-                "--times",
-                "3",
-                "--rate",
-                "2",
-                "/initialpose",
-                "geometry_msgs/msg/PoseWithCovarianceStamped",
-                INITIAL_POSE,
-            ],
+            cmd=["python3", os.path.join(HERE, "set_initial_pose.py")],
             output="log",
         ),
     ]
