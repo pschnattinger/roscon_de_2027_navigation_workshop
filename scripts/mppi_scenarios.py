@@ -46,6 +46,7 @@ SCENARIOS = [
     ("U-turn around shelf end", 2.0, -6.0, 1.57, -5.5, -12.0, -1.57),
     ("diagonal across open hall", -5.5, -2.0, 0.0, 9.0, 3.0, 0.0),
     ("around the shelf end", 0.0, 7.5, 3.14, 0.0, 14.0, 0.0),
+    ("goal 3 m behind the robot", 2.0, -10.0, 1.57, 2.0, -13.0, 1.57),
 ]
 # Gazebo: no teleport, so drive past the box and back to the spawn point.
 SPAWN = (2.0, -19.65, 1.57)
@@ -193,6 +194,10 @@ class Runner(Node):
     def robot_xy(self):
         try:
             t = self.tf.lookup_transform("map", "base_link", rclpy.time.Time())
+            q = t.transform.rotation
+            self.yaw = math.atan2(
+                2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y**2 + q.z**2)
+            )
             return t.transform.translation.x, t.transform.translation.y
         except Exception:
             return None
@@ -201,6 +206,7 @@ class Runner(Node):
         if start[0] is not None:
             self.teleport(*start)
         self.plan, self.min_range, track, dev = [], float("inf"), [], []
+        backward = 0.0
         target = NavigateToPose.Goal()
         target.behavior_tree = self.behavior_tree
         target.pose = PoseStamped()
@@ -215,6 +221,10 @@ class Runner(Node):
             rclpy.spin_once(self, timeout_sec=0.1)
             xy = self.robot_xy()
             if xy and (not track or math.dist(xy, track[-1]) > 0.02):
+                if track:  # moved against the heading: driving backwards
+                    dx, dy = xy[0] - track[-1][0], xy[1] - track[-1][1]
+                    if dx * math.cos(self.yaw) + dy * math.sin(self.yaw) < 0:
+                        backward += math.hypot(dx, dy)
                 track.append(xy)
                 if self.plan:
                     dev.append(distance_to_path(*xy, self.plan))
@@ -226,6 +236,7 @@ class Runner(Node):
             "ok": ok,
             "time": time.time() - t0,
             "driven": driven,
+            "backward": backward,
             "dev_mean": sum(dev) / len(dev) if dev else float("nan"),
             "dev_max": max(dev) if dev else float("nan"),
             "clearance": self.min_range,
@@ -258,13 +269,13 @@ def main():
     runner.load_variant("default")
     print(
         "\n| variant | scenario | result | time [s] | driven [m] |"
-        " mean dev [m] | max dev [m] | min laser [m] |"
+        " backward [m] | mean dev [m] | max dev [m] | min laser [m] |"
     )
-    print("|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|")
     for variant, name, r in rows:
         print(
             f"| {variant} | {name} | {'ok' if r['ok'] else 'FAILED'} | {r['time']:.1f} |"
-            f" {r['driven']:.1f} | {r['dev_mean']:.2f} | {r['dev_max']:.2f} |"
+            f" {r['driven']:.1f} | {r['backward']:.1f} | {r['dev_mean']:.2f} | {r['dev_max']:.2f} |"
             f" {r['clearance']:.2f} |"
         )
     rclpy.shutdown()
