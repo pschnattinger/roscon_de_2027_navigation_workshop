@@ -69,7 +69,9 @@ Exercises
    the planned path with the path the robot actually drives.
 #. Send a goal into a part of the warehouse you did not map. NavFn plans
    through unknown space (``allow_unknown: true``); see what happens when the
-   robot gets there.
+   robot gets there. Outside the map AMCL has nothing to match the scan
+   against and can lose the robot; see *Goals fail after leaving the map*
+   below.
 #. In Gazebo, add a box in the robot's path (the shape tools at the top left)
    while it drives. Watch the costmaps pick it up and the plan change.
 
@@ -82,3 +84,11 @@ Troubleshooting
 
 The laser scan does not line up with the map
    The robot is localised in the wrong place. Set its pose as described above.
+
+Goals fail after leaving the map
+   Once the robot has driven into unmapped space, AMCL may place it somewhere
+   wrong, and every new goal fails to plan. Clearing the costmaps does not
+   help. Check where the laser scan lies: if it does not match the map, set
+   the robot's real pose with **2D Pose Estimate** or Lichtblick's **Pose
+   estimate**. If you cannot tell where it is, restart
+   ``navigation.launch.py``: the robot respawns at the map origin.
