@@ -1,0 +1,37 @@
+name: Controller plugin
+
+# Builds the workshop controller plugin, the exercise and the reference
+# solution, in the Dev Container image the participants use.
+on:
+  push:
+    paths: ["controller_plugin/**", ".github/workflows/controller_plugin.yml"]
+  pull_request:
+    paths: ["controller_plugin/**", ".github/workflows/controller_plugin.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        use_solution: ["OFF", "ON"]
+    steps:
+      # The image is ~10 GB; the default runner disk is too small without this.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+
+      - uses: actions/checkout@v4
+
+      - name: colcon build (USE_SOLUTION=${{ matrix.use_solution }})
+        run: |
+          docker run --rm -v "$PWD":/ws -w /ws --user root \
+            ghcr.io/pschnattinger/roscon_de_2027_navigation_workshop:latest \
+            bash -c 'source /opt/ros/$ROS_DISTRO/setup.bash \
+              && source /root/nav2_ws/install/setup.bash \
+              && colcon build --base-paths controller_plugin \
+                   --cmake-args -DUSE_SOLUTION=${{ matrix.use_solution }} \
+                   -DCMAKE_CXX_FLAGS=-Werror \
+              && source install/setup.bash \
+              && ros2 pkg prefix workshop_controller'
