@@ -163,6 +163,20 @@ change one value and send the next goal:
 
    ros2 param set /controller_server FollowPath.temperature 0.05
 
+Or change them in Lichtblick: the MPPI layout has a **Parameters** panel that
+lists the controller's ``FollowPath`` parameters (``mppi.launch.py`` hides all
+other Nav2 parameters to keep the list short). Click a value, type the new
+one and confirm with the tick; pressing Enter does not apply it. Values set
+from the terminal show up in the panel too.
+
+.. figure:: ../assets/mppi/lichtblick_parameters.png
+   :alt: Lichtblick Parameters panel with a changed PathFollowCritic weight
+   :width: 500px
+   :align: center
+
+   Changing ``PathFollowCritic.cost_weight`` from 5 to 12: the tick applies
+   the new value, the cross discards it.
+
 Only ``motion_model``, the ``critics`` list and ``controller_frequency`` need
 a restart; Nav2 rejects them with ``Rejected change to static parameter``.
 Changed values are lost when you restart, so write the ones you like into
@@ -277,6 +291,31 @@ almost overlap; without the path critics the robot gets lost:
    path critics off (red). The robot starts at the black dot; stars mark
    where each run ended.
 
+Driving backwards: the PreferForwardCritic
+------------------------------------------
+
+The TurtleBot may reverse at up to 0.35 m/s (``vx_min``). The
+PreferForwardCritic adds a cost to every candidate that drives backwards, so
+the robot usually turns around instead. Switch it off and send a goal a few
+metres behind the robot:
+
+.. code-block:: bash
+
+   ros2 param load /controller_server config/mppi_no_prefer_forward_path.yaml
+
+.. figure:: ../assets/mppi/prefer_forward_goal_behind.png
+   :alt: Goal behind the robot with and without the PreferForwardCritic
+   :width: 100%
+   :align: center
+
+   With the critic the robot turns, drives forwards and turns back (13.5 s).
+   Without it, it reverses straight to the goal (8.4 s).
+
+On all other routes of the scenario script the critic made no difference:
+MPPI only reverses when the goal or the path is behind the robot. Reversing
+is quicker here; whether it is acceptable depends on the robot, for example
+on whether its safety sensors cover the rear as well as the front.
+
 Run the scenarios yourself
 --------------------------
 
@@ -303,6 +342,8 @@ a box in the aisle that is not on the map:
 Add ``--plan-once`` to plan each route only once, and
 ``--variants strict,loose,off`` to compare the path critics switched off.
 Without them a route takes several times as long, or fails.
+``--variants default,no_prefer_forward`` compares the PreferForwardCritic; the
+``backward`` column shows how far the robot reversed.
 
 Change a variant file, or add your own as ``config/mppi_<name>_path.yaml``
 and pass ``--variants default,<name>``, to see whether your tuning helps.
