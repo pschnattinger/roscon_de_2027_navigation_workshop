@@ -15,6 +15,8 @@ For every variant (config/mppi_<variant>_path.yaml, loaded at runtime) and every
 scenario it places the robot at the start, sends the goal and measures the
 time, the distance driven, how far the robot strays from the current global plan and
 how close it gets to obstacles (shortest laser range). Prints a table at the end.
+With --keep-config it drives the controller as launched, e.g. your own plugin
+from controller_plugin.launch.py.
 """
 
 import argparse
@@ -246,6 +248,11 @@ class Runner(Node):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--variants", default="default,strict,loose")
+    parser.add_argument(
+        "--keep-config",
+        action="store_true",
+        help="run the controller as launched (e.g. your plugin), load no variant",
+    )
     parser.add_argument("--gazebo", action="store_true", help="obstacle scenario")
     parser.add_argument(
         "--plan-once", action="store_true", help="plan once, do not replan at 1 Hz"
@@ -260,13 +267,16 @@ def main():
         scenarios = OBSTACLE_SCENARIOS
         runner.teleport(*SPAWN)  # in Gazebo this only sets the AMCL pose
         spawn_box(2.0, -13.0)
-    for variant in args.variants.split(","):
-        runner.load_variant(variant)
+    variants = ["as launched"] if args.keep_config else args.variants.split(",")
+    for variant in variants:
+        if not args.keep_config:
+            runner.load_variant(variant)
         for name, *pose in scenarios:
             r = runner.run(pose[:3], pose[3:])
             rows.append((variant, name, r))
             print(f"{variant:8} {name:28} {'ok' if r['ok'] else 'FAILED'}", flush=True)
-    runner.load_variant("default")
+    if not args.keep_config:
+        runner.load_variant("default")
     print(
         "\n| variant | scenario | result | time [s] | driven [m] |"
         " backward [m] | mean dev [m] | max dev [m] | min laser [m] |"
