@@ -181,6 +181,100 @@ Changed values are lost when you restart, so write the ones you like into
 #. **Shorter horizon.** Set ``FollowPath.time_steps`` to ``15`` (0.75 s look
    ahead) and send a goal around a corner.
 
+Strict or loose path following
+==============================
+
+How closely should the robot stick to the global plan? Three small files in
+``config/`` change only the path critics, and you can switch between them
+while Nav2 runs:
+
+.. code-block:: bash
+
+   ros2 param load /controller_server config/mppi_strict_path.yaml
+   ros2 param load /controller_server config/mppi_loose_path.yaml
+   ros2 param load /controller_server config/mppi_default_path.yaml
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * -
+     - strict
+     - loose
+   * - PathAlignCritic
+     - weight 40 (default 14), checked at every second point
+     - switched off
+   * - PathFollowCritic
+     - weight 10, aims 3 path poses ahead (default 5)
+     - aims 30 path poses ahead: heads for a point far along the path
+   * - PathAngleCritic
+     - weight 6, turns along the path early
+     - weight 1, only corrects large heading errors
+
+What the difference looks like, measured with ``scripts/mppi_scenarios.py``
+(below) on Nav2's warehouse map:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 22 22 22
+
+   * - Scenario
+     - strict
+     - default
+     - loose
+   * - Straight aisle, 13.4 m: time
+     - 28.0 s
+     - 32.0 s
+     - 30.5 s
+   * - Sharp corners around a shelf end: largest distance from the plan
+     - 0.14 m
+     - 0.15 m
+     - 0.21 m
+   * - U-turn around a shelf end: closest to the shelf (laser)
+     - 0.72 m
+     - 0.72 m
+     - 0.67 m
+   * - Box in the aisle, not on the map (Gazebo): closest to the box
+     - 0.74 m
+     - 0.73 m
+     - 0.46 m
+
+Three things to take from this:
+
+* **Strict is the fastest.** Holding on to the path means steady progress; it
+  was 10 to 15 % quicker in every scenario.
+* **Loose cuts corners, and that brings it closer to obstacles.** Following
+  the path loosely is not automatically safer.
+* **The differences stay moderate,** because Nav2 replans every second from
+  where the robot is. The global plan keeps following the robot, so a loose
+  controller never drifts far from it.
+
+Run the scenarios yourself
+--------------------------
+
+``scripts/mppi_scenarios.py`` drives fixed routes on Nav2's warehouse map
+with each variant and prints the table: time, distance driven, deviation from
+the current global plan and the shortest laser range. Start the loopback
+simulator on that map, then run the script in a second terminal:
+
+.. code-block:: bash
+
+   ros2 launch launch/mppi.launch.py use_rviz:=False \
+     map:=/root/nav2_ws/install/nav2_bringup/share/nav2_bringup/maps/warehouse.yaml
+   python3 scripts/mppi_scenarios.py
+
+For the obstacle scenario, start Nav2 in Gazebo instead; the script then puts
+a box in the aisle that is not on the map:
+
+.. code-block:: bash
+
+   ros2 launch launch/navigation.launch.py \
+     map:=/root/nav2_ws/install/nav2_bringup/share/nav2_bringup/maps/warehouse.yaml
+   python3 scripts/mppi_scenarios.py --gazebo
+
+Change a variant file, or add your own as ``config/mppi_<name>_path.yaml``
+and pass ``--variants default,<name>``, to see whether your tuning helps.
+
 Omnidirectional base
 ====================
 
