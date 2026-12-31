@@ -123,6 +123,11 @@ Laptop with an NVIDIA GPU
 RViz or Gazebo does not open (``could not connect to display``)
    Run ``xhost +SI:localuser:$(id -un)`` on the host and reopen the container.
 
+Red ``Failed to retrieve parameters from node ...`` lines in Lichtblick's log
+   foxglove_bridge asks every node for its parameters, and a few internal Nav2
+   nodes (``bt_navigator_navigate_to_pose_rclcpp_node`` and similar) do not
+   answer. The bridge then skips them. The messages are harmless.
+
 What is new in Nav2 Lyrical
 ===========================
 
