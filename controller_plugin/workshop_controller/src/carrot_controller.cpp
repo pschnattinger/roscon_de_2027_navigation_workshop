@@ -32,7 +32,7 @@ void CarrotController::configure(
   max_angular_vel_ = node->declare_or_get_parameter(plugin_name_ + ".max_angular_vel", 1.0);
   speed_limit_ = max_linear_vel_;
 
-  carrot_pub_ = node->create_publisher<geometry_msgs::msg::PointStamped>("carrot");
+  carrot_pub_ = node->create_publisher<geometry_msgs::msg::PoseStamped>("carrot");
   RCLCPP_INFO(logger_, "Configured %s (lookahead %.2f m)", plugin_name_.c_str(), lookahead_dist_);
 }
 

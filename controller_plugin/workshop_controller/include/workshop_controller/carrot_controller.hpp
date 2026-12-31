@@ -6,7 +6,7 @@
 #include <memory>
 #include <string>
 
-#include "geometry_msgs/msg/point_stamped.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
 #include "nav2_core/controller.hpp"
 #include "nav2_ros_common/lifecycle_node.hpp"
 
@@ -58,7 +58,7 @@ protected:
   double speed_limit_{0.3};
 
   // The carrot point, published for Lichtblick / RViz.
-  nav2::Publisher<geometry_msgs::msg::PointStamped>::SharedPtr carrot_pub_;
+  nav2::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr carrot_pub_;
 };
 
 }  // namespace workshop_controller

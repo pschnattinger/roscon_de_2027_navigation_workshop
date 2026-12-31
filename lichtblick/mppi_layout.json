@@ -75,6 +75,11 @@
         "/controller_server/candidate_trajectories": {
           "visible": true
         },
+        "/carrot": {
+          "visible": true,
+          "type": "arrow",
+          "color": "#ff6d00ff"
+        },
         "/controller_server/optimal_path": {
           "visible": true,
           "lineWidth": 0.06,
