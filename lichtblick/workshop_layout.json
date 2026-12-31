@@ -69,6 +69,17 @@
         },
         "/slam_toolbox/graph_visualization": {
           "visible": true
+        },
+        "/controller_server/candidate_trajectories": {
+          "visible": true
+        },
+        "/controller_server/optimal_path": {
+          "visible": true,
+          "lineWidth": 0.06,
+          "gradient": [
+            "#2962ffff",
+            "#2962ffff"
+          ]
         }
       },
       "publish": {

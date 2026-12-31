@@ -1,0 +1,13 @@
+# Workshop settings for Nav2. navigation.launch.py merges these over Nav2's
+# default nav2_params.yaml; everything not listed stays default.
+amcl:
+  ros__parameters:
+    # A map from mapping.launch.py starts where the robot spawns, so with the
+    # same world the robot starts at the map origin. AMCL sets that pose itself;
+    # use 2D Pose Estimate only if the robot is somewhere else.
+    set_initial_pose: true
+    initial_pose:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
