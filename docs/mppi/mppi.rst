@@ -99,3 +99,112 @@ next cycle, which is what makes MPPI fast enough for 20 Hz.
    ``plugin: "mppi::DiffDriveMotionModel"``; old Jazzy configs with
    ``motion_model: DiffDrive`` no longer load), and the candidate trajectories
    can be coloured by a single critic's cost.
+
+See the candidates
+==================
+
+Import ``lichtblick/mppi_layout.json`` in Lichtblick (**Layouts → Import from
+file**). It follows the robot from close up and shows, besides the map, scan
+and global plan:
+
+* the **candidate trajectories**: every 25th of the 2000 rollouts, coloured
+  from green (cheap) through yellow to red (expensive), collisions in magenta;
+* the **optimal trajectory** in blue: what MPPI will actually drive.
+
+Send a goal and watch the fan of candidates swing towards the plan.
+
+.. figure:: ../assets/mppi/candidates_total_cost.jpg
+   :alt: MPPI candidate trajectories coloured by total cost
+   :width: 600px
+   :align: center
+
+   Candidate trajectories coloured by their total cost, with the optimal
+   trajectory in blue and the global plan in green.
+
+Colour by a single critic
+-------------------------
+
+``critic_index_to_visualize`` chooses what the colours show: ``0`` is the
+total cost, ``1`` to ``8`` a single critic in the order of the ``critics``
+list in the config. You can change it while the robot drives:
+
+.. code-block:: bash
+
+   ros2 param set /controller_server FollowPath.critic_index_to_visualize 2
+
+.. figure:: ../assets/mppi/candidates_cost_critic.jpg
+   :alt: MPPI candidate trajectories coloured by the CostCritic
+   :width: 600px
+   :align: center
+
+   The same situation coloured by the CostCritic (index 2) alone: in the open
+   aisle no candidate comes near an obstacle, so this critic is quiet.
+
+Which critic dominates?
+-----------------------
+
+With ``visualize: true``, MPPI also publishes how much each critic added:
+
+.. code-block:: bash
+
+   ros2 topic echo /controller_server/critics_stats
+
+``costs_sum`` lists the summed cost per critic, in the same order. Driving
+along an open aisle, PathFollowCritic and PathAlignCritic dominate and the
+CostCritic adds nothing; near shelves that changes.
+
+Exercises
+=========
+
+Most MPPI parameters can be changed while Nav2 runs, so you can send a goal,
+change one value and send the next goal:
+
+.. code-block:: bash
+
+   ros2 param set /controller_server FollowPath.temperature 0.05
+
+Only ``motion_model``, the ``critics`` list and ``controller_frequency`` need
+a restart; Nav2 rejects them with ``Rejected change to static parameter``.
+Changed values are lost when you restart, so write the ones you like into
+``config/mppi_diff_drive.yaml``.
+
+#. **Critics in action.** Watch ``critics_stats`` while the robot drives along
+   an aisle, then send a goal that passes close to a shelf. Which critic takes
+   over? Colour the candidates by that critic.
+#. **Obstacle weight.** Set ``FollowPath.CostCritic.cost_weight`` to ``0.5``,
+   then to ``10.0``. How close does the robot pass the shelves? What does a
+   too high weight do in a narrow aisle?
+#. **Temperature.** Try ``FollowPath.temperature`` at ``0.05`` and ``1.0``.
+   Which one drives smoother, which one follows the plan more precisely?
+#. **Fewer samples.** Lower ``FollowPath.batch_size`` from ``2000`` to ``200``.
+   What happens to the fan, and to the driving?
+#. **Shorter horizon.** Set ``FollowPath.time_steps`` to ``15`` (0.75 s look
+   ahead) and send a goal around a corner.
+
+Omnidirectional base
+====================
+
+``config/mppi_omni.yaml`` uses the omnidirectional motion model: rollouts can
+move sideways, so the sampling gets noise and limits on ``vy`` too, and Nav2's
+velocity smoother is opened up for sideways motion. Restart with it:
+
+.. code-block:: bash
+
+   ros2 launch launch/mppi.launch.py mppi_config:=config/mppi_omni.yaml
+
+Send the same goal as before, a little to the side of the robot. The
+differential-drive config has to turn towards it; the omni config drives there
+diagonally and barely turns.
+
+Two critics only make sense on such a base:
+
+* **OmniConstraintCritic** replaces the ConstraintCritic and keeps the
+  combined forward and sideways velocity inside the velocity ellipse.
+* **MecanumCritic** is stricter: mecanum wheels share their speed between
+  forward, sideways and turning, so ``|vx|/vx_max + |vy|/vy_max + |wz|/wz_max``
+  has to stay within 1. Swap it in for the OmniConstraintCritic in the
+  ``critics`` list and restart.
+
+#. Disable the PathAngleCritic (``FollowPath.PathAngleCritic.enabled false``).
+   The robot no longer turns along the path: watch it strafe.
+#. Switch to the MecanumCritic and compare how fast the robot drives diagonally.
